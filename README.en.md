@@ -112,10 +112,3 @@ cp .env.example .env
 # 9. Run full automated test suite (Phase 1 + Phase 3 + Phase 4 + Phase 5; local-only artifact checks skip cleanly on fresh clone)
 .venv/bin/pytest -v
 ```
-
-> **Roadmap Status**:
-> - [x] **Phase 1**: Project scaffolding, research framework diagram, SQLite & 1km grid infrastructure (Completed)
-> - [x] **Phase 2**: 80-tile / 640-call live Amap POI acquisition & manual 30-store zero-scraping entry (Completed)
-> - [x] **Phase 3**: 500m micro features, 6 OLS specifications, 2,870-formula 5-Sheet Excel, 4 thematic 300-DPI figures & Folium map (Completed)
-> - [x] **Phase 4**: 14-page consulting report generator (Playwright DOM zero-overflow audit), bilingual READMEs & security checks (Completed)
-> - [x] **Phase 5**: 17-page 16:9 visually decoupled native editable PPTX deck (native tables/charts, OMML equations & full speaker notes) & full `pytest` verification (Completed)
