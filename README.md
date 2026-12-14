@@ -112,10 +112,3 @@ cp .env.example .env
 # 9. 运行全量自动化验收测试（Phase 1 + Phase 3 + Phase 4 + Phase 5；未生成本地中间产物时对应条目自动 skip）
 .venv/bin/pytest -v
 ```
-
-> **项目进度总览**：
-> - [x] **Phase 1**：项目脚手架、研究框架图与 SQLite / 1km 网格空间底座（已完成）
-> - [x] **Phase 2**：80 分片 640 次高德 POI 实采与 30 家零爬虫手工样本录入（已完成）
-> - [x] **Phase 3**：500m 特征工程、6 组 OLS 敏感性回归、2,870 条公式 5-Sheet 动态 Excel、4 张 300-DPI 专题图与 Folium 交互地图（已完成）
-> - [x] **Phase 4**：14 页顾问报告自动化构建引擎（Playwright DOM 零溢出审计）、双语 README 与合规安全验收（已完成）
-> - [x] **Phase 5**：17 页 16:9 图文解耦原生可编辑汇报 PPTX（内置原生表格/图表、OMML 公式与全页演讲者备注）及全量 `pytest` 验收（已完成）
