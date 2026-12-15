@@ -128,9 +128,15 @@ def test_bilingual_readmes_links_and_content():
         "Luckin_Nanshan_Site_Selection_Presentation.pptx",
     )
 
+    broken_bold_re = re.compile(
+        r"[\u4e00-\u9fffA-Za-z0-9]\*\*[「『（《【“‘]|[」』）》】”’]\*\*[\u4e00-\u9fffA-Za-z0-9]"
+    )
+
     for label, text in (("README.md", cn_text), ("README.en.md", en_text)):
         for forbidden in forbidden_refs:
             assert forbidden not in text, f"Forbidden local-only reference {forbidden} found in {label}"
+        assert "✅" not in text, f"Decorative checkmark emoji found in {label}"
+        assert not broken_bold_re.search(text), f"Broken CJK/full-width bold markup found in {label}"
         targets = _extract_markdown_relative_targets(text)
         assert targets, f"No relative links found in {label}"
         for rel in targets:
@@ -138,7 +144,7 @@ def test_bilingual_readmes_links_and_content():
             assert resolved.exists(), f"Broken relative link in {label}: {rel}"
         for asset in expected_assets:
             assert asset in targets, f"Expected deliverable link {asset} missing in {label}"
-        for metric in ("413", "193", "6,256", "1,795,826", "NS_G149", "0.2167", "0.3727", "225", "287"):
+        for metric in ("413", "193", "6,256", "1,795,826", "NS_G149", "0.217", "0.373", "225", "287"):
             assert metric in text, f"Verified metric {metric} missing in {label}"
 
 

@@ -1,114 +1,155 @@
-# 瑞幸咖啡选址开发模型研究（深圳 · 南山区）
+# 瑞幸咖啡选址模型研究（深圳南山区）
 
-> [English Version](README.en.md) · **状态：✅ Phase 1–5 全链路完成（4 大核心公开交付物已全部落盘并通过自动化核验）**
+[English Version](README.en.md) · 本仓库包含深圳南山区瑞幸咖啡空间选址建模代码、SQLite 空间数据库脚本及 4 项公开分析成果。
 
-![瑞幸咖啡选址开发模型研究框架](outputs/figures/00_research_framework.png)
+| 研究区域 | 咖啡门店 | 宏观分层覆盖 | 蓝海机会 | 微区位主模型 |
+|---|---|---|---|---|
+| 南山 8 街道 / 203.88 km² | 413 家（瑞幸 193） | S+A 73 格命中 89.6% 瑞幸 | 17 个 A 级空白格 | R² = 0.217 / MAE = 61.6 |
+
+![瑞幸咖啡选址模型研究框架](outputs/figures/00_research_framework.png)
 
 ---
 
-## 一、核心交付物与技术资产导航
+## 一、核心交付物
 
-| 交付模块 | 文件链接 | 核心内容与量化指标 |
+| 交付项 | 入口链接 | 用途与核心规格 |
 |---|---|---|
-| **交付一：17 页原生可编辑汇报 PPT** | [17 页图文解耦 PPTX](outputs/report/Luckin_Nanshan_Site_Selection_Presentation_native_charts_tables.pptx) | 17 页 16:9 图文解耦原生可编辑 PPTX，内置原生表格/图表、Office Math（OMML）公式与全页演讲者备注，覆盖执行摘要、竞争格局、大小位置双模型、残差归因与 90 天迭代路线图 |
-| **交付二：5-Sheet 动态模型工作簿** | [动态 Excel 模型](outputs/excel/Nanshan_Luckin_Site_Selection_Model.xlsx) | 嵌入 **2,870 条原生 Excel 公式**（0 报错），支持 Sheet 1 调参实时重算 240 格 S/A/B/C 分级，Sheet 5 内置新址销量预估模拟器（`NS_G147` 预估 `129.40`） |
-| **交付三：交互式地图与 5 张专题图** | [Folium 交互式选址地图](outputs/maps/nanshan_luckin_site_selection_map.html) | 8 街道边界、240 格 S/A/B/C 分层热力、413 家 4 品牌门店与 Top 5 蓝海网格联动钻取；另含 5 张 300-DPI 出版级高清分析图（见下文嵌入） |
-| **交付四：SQLite 空间数仓与 SQL** | [建库 Schema](sql/01_schema.sql) · [5 套业务 SQL](sql/02_exploratory_queries.sql) | `data/processed/luckin_nanshan.db`（7 张规范化表）及街道份额、分级覆盖校验、蓝海筛选、Top 3 残差复盘与候选环境明细查询 |
+| 原生可编辑汇报 PPT | [17 页图文解耦 PPTX](outputs/report/Luckin_Nanshan_Site_Selection_Presentation_native_charts_tables.pptx) | 16:9 汇报演示稿，包含原生图表/表格、Office Math（OMML）公式与逐页备注 |
+| 动态选址模型工作簿 | [5-Sheet Excel 模型](outputs/excel/Nanshan_Luckin_Site_Selection_Model.xlsx) | 含 2,870 条原生公式（0 报错），支持 Sheet 1 调参重算 240 格分级及 Sheet 5 新址热度估算（`NS_G147` 预估 `129.4`） |
+| 交互式地图与专题图 | [Folium 交互式地图](outputs/maps/nanshan_luckin_site_selection_map.html) | 支持街道、240 格分层、4 品牌门店与 Top 5 蓝海网格联动查看；配套 5 张 300-DPI 专题图 |
+| SQLite 数仓与查询脚本 | [建库 Schema](sql/01_schema.sql) · [5 套分析 SQL](sql/02_exploratory_queries.sql) | 定义 7 张规范化数据表（`data/processed/luckin_nanshan.db`），提供份额、分级覆盖、蓝海筛选与残差复盘查询 |
 
 ---
 
-## 二、项目背景与 JD 五大职责精准对齐
+## 二、研究链路与代码模块
 
-本项目严格对标咖啡连锁品牌**「选址开发 / 模型研究方向」**岗位的五大核心职责，形成“数据底座 → 双层空间建模 → 业务工具闭环 → 偏差复盘落地”的全栈实战方案：
-
-| 岗位核心职责 | 本项目实现模块（脚本 / 资产） | 关键业务与量化产出 |
+| 分析环节 | 对应脚本 / 资产 | 产出说明 |
 |---|---|---|
-| **1. 商圈扫描与竞对对标** | [`01_fetch_amap_pois.py`](src/01_fetch_amap_pois.py) · [`02_build_sqlite_and_grids.py`](src/02_build_sqlite_and_grids.py) · [`02_exploratory_queries.sql`](sql/02_exploratory_queries.sql) | 在南山 8 街道（`203.88 km²`）采得 **413 家**连锁门店（瑞幸 **193** / 星巴克 **111** / Manner **64** / 库迪 **45**），量化科技园—后海—蛇口带与桃源大学城（瑞幸占 66.7%）空间错位 |
-| **2. 合规多源数据融合** | [`00_fetch_boundary.py`](src/00_fetch_boundary.py) · [`01_fetch_amap_pois.py`](src/01_fetch_amap_pois.py) · [`dianping_samples.csv`](data/manual/dianping_samples.csv) | 80 个 2km 分片发起 **640 次**高德查询沉淀 **6,256 条**环境 POI；七普 **1,795,826** 人口按住宅 POI 占比精准落格；**零爬虫**手工采集 30 家样本（23 点评 + 7 高德兜底） |
-| **3. 双层级空间建模（大/小位置）** | [`02_build_sqlite_and_grids.py`](src/02_build_sqlite_and_grids.py) · [`03_model_and_excel.py`](src/03_model_and_excel.py) | **大位置**：240 个 `1km × 1km` 网格四维加权评出 S(25)/A(48)/B(84)/C(83)，筛出 **17 个 A 级蓝海网格**；**小位置**：500m 缓冲区 6 特征 `ols_30_log1p` 建模与口径敏感性验证 |
-| **4. 工具栈闭环落地** | [`excel_builder.py`](src/excel_builder.py) · [`map_builder.py`](src/map_builder.py) · [`05_build_report.py`](src/05_build_report.py) · [`06_build_ppt_master_deck.py`](src/06_build_ppt_master_deck.py) | SQLite 单一事实源打通 Python 空间引擎、**2,870 条公式** 5-Sheet 动态 Excel 模拟器、Folium 交互地图与 17 页原生可编辑汇报 PPTX（并支持本地按需导出 14 页顾问报告） |
-| **5. 偏差复盘与拓店建议** | [`charts_micro.py`](src/charts_micro.py) · [`report_pages_part2.py`](src/report_pages_part2.py) | 拆解正残差 Top 3（科兴北门 `+411.19`、宝能太古城 `+248.48`、文化广场 `+195.88`）反哺特征工程；输出 Top 5 蓝海店型建议与 Proxy 边界声明 |
+| 边界与框架 | [`00_fetch_boundary.py`](src/00_fetch_boundary.py) · [`00_make_framework_diagram.py`](src/00_make_framework_diagram.py) | 获取并校验南山区与街道边界，生成研究框架图 |
+| 多源数据采集 | [`01_fetch_amap_pois.py`](src/01_fetch_amap_pois.py) · [`dianping_samples.csv`](data/manual/dianping_samples.csv) | 按 2 km 瓦片调用高德 Web 服务 v3 获取品牌门店与环境 POI；人工核验录入 30 家样本指标 |
+| 网格与空间数仓 | [`02_build_sqlite_and_grids.py`](src/02_build_sqlite_and_grids.py) · [`02_exploratory_queries.sql`](sql/02_exploratory_queries.sql) | 构建 1 km 网格，按住宅 POI 占比分配七普人口并写入 SQLite，生成 S/A/B/C 分级与蓝海清单 |
+| 回归建模与动态表 | [`03_model_and_excel.py`](src/03_model_and_excel.py) · [`excel_builder.py`](src/excel_builder.py) | 计算 500 m 缓冲区特征、拟合 OLS 回归及口径敏感性对照，输出 5-Sheet 动态 Excel |
+| 专题图与汇报产物 | [`04_visualize_and_maps.py`](src/04_visualize_and_maps.py) · [`map_builder.py`](src/map_builder.py) · [`05_build_report.py`](src/05_build_report.py) · [`06_build_ppt_master_deck.py`](src/06_build_ppt_master_deck.py) | 生成 4 张实证专题图、Folium 交互地图与 17 页原生 PPTX（并支持本地按需生成 14 页报告） |
 
 ---
 
-## 三、核心实证结果与建模发现
+## 三、核心实证结果
 
-### 3.1 数据底座与大位置 1km 网格分布
+### 3.1 大位置 1 km 网格分层与蓝海筛选
 
-- **门店与环境 POI 全量基数**：`coffee_stores` 共 **413 家**（瑞幸 **193** 占 46.7%、星巴克 **111** 占 26.9%、Manner **64** 占 15.5%、库迪 **45** 占 10.9%）；`pois_raw` 共 **6,256 条**（写字楼 `office` **2,474**、住宅 `residential` **2,149**、全量咖啡 `cafe_all` **1,167**、地铁出入口 `metro` **466**）。
-- **七普人口守恒与分级验证**：全区 240 个 `1km × 1km` 网格（`EPSG:32649`）严格守恒七普常住人口 **1,795,826 人**。按写字楼 30% + 人口密度 25% + 地铁可达性 25% + 竞品密度 20% 评分切分后：**S 级 25 格**（均分 `0.5603`，瑞幸 96 家、0 空白）、**A 级 48 格**（均分 `0.3094`，瑞幸 77 家、17 个空白）、**B 级 84 格**（均分 `0.1410`，瑞幸 20 家）、**C 级 83 格**（均分 `0.0427`，瑞幸 0 家）。**S+A 合计 73 格承载全区 77.8% 人口并命中 89.6%（173/193 家）瑞幸实有门店**，验证了宏观测评的高效度。
-- **Top 5 A 级蓝海推荐网格**（17 个 A 级 `luckin_count = 0` 网格：沙河 8 格、南山 4 格、桃源 2 格、蛇口 2 格、南头 1 格）：
-  1. **`NS_G149`**（南山街道 · `0.3968` · 人口 49,104 / 64 住宅 / 24 写字楼 / 1 竞品）→ 社区+办公复合快取店
-  2. **`NS_G163`**（南山街道 · `0.3923` · 人口 59,079 / 77 住宅 / 0 竞品）→ 纯空白高密居住外送店
-  3. **`NS_G147`**（南山街道 · `0.3028` · 34 写字楼 / 10 地铁口 199.5m / 0 竞品）→ 前海地铁枢纽办公快取店（Sheet 5 预估热度 `129.40`）
-  4. **`NS_G101`**（沙河街道 · `0.2791` · 31 写字楼 / 11 全量咖啡 / 2 连锁竞品）→ 华侨城高写字楼精品档口
-  5. **`NS_G103`**（南头街道 · `0.2768` · 5 地铁口 203.5m / 2 连锁竞品）→ 南头地铁 204m 社区补点
+全区 1,795,826 名七普常住人口按住宅 POI 占比守恒分配至 240 个 1 km × 1 km 网格（`EPSG:32649`），经写字楼、人口密度、地铁可达性与竞品密度四维加权后划分为 S/A/B/C 四级。S 与 A 级合计 73 个网格，覆盖全区 77.8% 的常住人口并命中 89.6%（173/193 家）现有瑞幸门店，从中筛出 17 个尚无瑞幸布局的 A 级空白网格。
 
-![南山区 1km 网格分级与四品牌竞争格局](outputs/figures/01_nanshan_grid_competition.png)
+| 分级 | 网格数 | 综合均分 | 瑞幸门店数 | 蓝海空白格 |
+|---|---:|---:|---:|---:|
+| S | 25 | 0.56 | 96 | 0 |
+| A | 48 | 0.31 | 77 | 17 |
+| B | 84 | 0.14 | 20 | — |
+| C | 83 | 0.04 | 0 | — |
+
+| 网格 ID | 街道 | 综合评分 | 核心特征 | 建议店型 |
+|---|---|---:|---|---|
+| `NS_G149` | 南山街道 | 0.397 | 人口 49,104，64 住宅，24 写字楼，1 竞品 | 社区+办公复合快取店 |
+| `NS_G163` | 南山街道 | 0.392 | 人口 59,079，77 住宅，0 竞品 | 高密居住外送店 |
+| `NS_G147` | 南山街道 | 0.303 | 34 写字楼，10 地铁口（200 m），0 竞品，Sheet 5 预估 129.4 | 前海地铁枢纽办公快取店 |
+| `NS_G101` | 沙河街道 | 0.279 | 31 写字楼，11 全量咖啡，2 连锁竞品 | 华侨城写字楼档口店 |
+| `NS_G103` | 南头街道 | 0.277 | 5 地铁口（204 m），13 住宅，2 连锁竞品 | 南头地铁社区补点 |
+
+![南山区 1 km 网格分级与四品牌竞争格局](outputs/figures/01_nanshan_grid_competition.png)
 
 ![南山区 17 个 A 级蓝海网格与 Top 5 候选推荐](outputs/figures/02_blue_ocean_candidates.png)
 
-### 3.2 小位置 500m OLS 回归、敏感性检验与正残差 Top 3 复盘
+<details>
+<summary>展开查看品牌明细、环境 POI 构成、四维权重与蓝海街道分布</summary>
 
-- **模型选型（`ols_30_log1p`）**：30 家分层抽样门店评论数呈显著右偏（范围 `4–517` 条，中位数 `46.0`、均值 `83.7`，偏度 `2.6119`）。原始线性模型 `ols_30_raw` 残差严重非正态（`R²=0.2033`, `Adj-R²=-0.0046`, JB `p=0.0002`, MAE=`66.84`）；主模型 **`ols_30_log1p`** 显著修复正态性与预测误差（**`R²=0.2167`**, `Adj-R²=0.0124`, **JB `p=0.4654`**, **MAE=`61.58` 条**），且 `expm1()` 保证预测恒正。
-- **混合口径敏感性对照（`ols_30_dummy_log1p`）**：30 家样本中包含 23 家大众点评与 7 家因未收录采用的高德 App 兜底样本。引入 `is_amap_fallback` 哑变量后，模型 **`R²` 升至 `0.3727`**（**`Adj-R²=0.1731`**, JB `p=0.6375`, MAE=`57.32`），其中 **`is_amap_fallback` 系数为 `-1.1778`（`p=0.0288`）**，统计学上精准量化并剥离了高德兜底样本的系统性低估；外推模拟器则沿用无哑变量主模型以对齐点评口径。
-- **正残差 Top 3 超预期门店归因**：
-  1. **瑞幸咖啡(科兴科学园北门店)**（南头街道 · S 级 · 实测 `517` vs 预测 `105.81` → **残差 `+411.19`**）：超级 IT 园区数万高黏性工位客流与老店口碑累积，未被静态写字楼个数捕获。
-  2. **瑞幸咖啡(宝能太古城店)**（蛇口街道 · A 级 · 实测 `299` vs 预测 `50.52` → **残差 `+248.48`**）：标杆商业综合体“工作日+周末”双峰目的性客流弥补周边写字楼少（7 个）的静态假象。
-  3. **瑞幸咖啡(科技园文化广场店)**（南头街道 · S 级 · 实测 `275` vs 预测 `79.12` → **残差 `+195.88`**）：紧邻高新园地铁（`67.95m`, 13 口）与 67 栋写字楼的枢纽首排高曝光与快取效率红利。
+- 连锁咖啡门店共 413 家：瑞幸 193 家（46.7%）、星巴克 111 家（26.9%）、Manner 64 家（15.5%）、库迪 45 家（10.9%）。
+- 环境 POI 共 6,256 条（来自 80 个 2 km × 2 km 瓦片、640 次高德接口调用）：写字楼 `office` 2,474 条、住宅 `residential` 2,149 条、全量咖啡 `cafe_all` 1,167 条、地铁出入口 `metro` 466 条。
+- 宏观综合评分权重：写字楼 30%、人口密度 25%、地铁可达性 25%、竞品密度 20%。
+- 17 个 A 级蓝海网格（`luckin_count = 0`）的街道分布：沙河街道 8 格、南山街道 4 格、桃源街道 2 格、蛇口街道 2 格、南头街道 1 格。
 
-![500m 微区位相关性与 OLS 回归敏感性](outputs/figures/03_micro_correlation_ols.png)
+</details>
+
+### 3.2 小位置 500 m 回归建模与正残差复盘
+
+基于 30 家人工核验样本（23 家大众点评 + 7 家高德兜底），对评论数作 `log1p` 变换后改善了残差非正态问题（Jarque-Bera 检验 p 值由 0.0002 升至 0.4654），并使 `expm1()` 还原预测值恒为正。加入 `is_amap_fallback` 哑变量后，`R²` 升至 0.373（`Adj-R² = 0.173`），表明高德兜底样本存在系统性偏低（`β = -1.178`, `p = 0.0288`）；新址外推模拟仍沿用无哑变量的 `ols_30_log1p` 以保持点评口径一致。
+
+| 模型规格 | R² | Adj-R² | JB p 值 | MAE（条） | 选型角色 |
+|---|---:|---:|---:|---:|---|
+| `ols_30_raw` | 0.203 | -0.005 | 0.0002 | 66.8 | 线性基线，残差非正态 |
+| `ols_30_log1p` | 0.217 | 0.012 | 0.4654 | 61.6 | 主模型，用于 Sheet 5 热度模拟 |
+| `ols_30_dummy_log1p` | 0.373 | 0.173 | 0.6375 | 57.3 | 混合口径对照（`is_amap_fallback` `β = -1.178`, `p = 0.0288`） |
+
+| 门店 | 街道与分级 | 实测 / 预测 | 残差 | 核心归因 |
+|---|---|---:|---:|---|
+| 瑞幸咖啡(科兴科学园北门店) | 南头街道 · S 级 | 517 / 105.8 | +411.2 | 大型科技园区高密度工位客流与老店评论累积，未被静态写字楼个数反映 |
+| 瑞幸咖啡(宝能太古城店) | 蛇口街道 · A 级 | 299 / 50.5 | +248.5 | 区域购物中心兼具工作日与周末客流，弥补周边写字楼数量偏少（7 栋） |
+| 瑞幸咖啡(科技园文化广场店) | 南头街道 · S 级 | 275 / 79.1 | +195.9 | 紧邻高新园地铁（68 m，13 口）与 67 栋写字楼，首排曝光与自提效率突出 |
+
+![500 m 微区位相关性与 OLS 回归敏感性](outputs/figures/03_micro_correlation_ols.png)
 
 ![正残差 Top 3 超预期门店归因诊断](outputs/figures/04_residual_top3_diagnosis.png)
 
----
+<details>
+<summary>展开查看 30 家样本分布与建模口径细节</summary>
 
-## 四、坐标系、合规红线与数据边界透明披露
+- 30 家分层抽样瑞幸门店评论数范围 `4–517` 条，中位数 `46.0`，均值 `83.7`，偏度 `2.612`，呈明显右偏分布。
+- 500 m 缓冲区自变量包括 6 项：`office_500m`、`residential_500m`、`metro_500m`、`nearest_metro_m`、`competitor_500m`、`luckin_500m`。
+- 其中 7 家门店因大众点评未收录而采用高德 App 评价数作为兜底；`ols_30_dummy_log1p` 用于检验并剥离该来源差异，对外推估算统一采用 `ols_30_log1p`。
 
-- **统一空间基准（CRS）**：高德 API 原始响应 `GCJ-02` → 统一纠偏为 `WGS-84`（`EPSG:4326`）入库与制图 → 1km 网格切分、面积与 500m 欧氏缓冲区统一在 `UTM Zone 49N`（`EPSG:32649`）精确运算。
-- **数据合规红线**：
-  - **严格零爬虫**：严禁抓取大众点评或任何商户平台；[`dianping_samples.csv`](data/manual/dianping_samples.csv) 全部由人工逐店核验录入。
-  - **密钥与沙箱隔离**：`.env` 严格列入 `.gitignore` 永不入库（仅提交 `.env.example`）；全部自动化测试（`pytest`）的合成夹具严格运行于 `tmp_path`，零污染生产数据。
-- **方法与数据局限透明声明**：
-  1. **高德 API 高密分片返回上限**：80 个 2km 分片（640 次调用）缓存核查显示，极高密度核心区仍触发单域返回上限——如 **Tile 38 写字楼实返 `225 / 287` 条**、**Tile 31 全量咖啡实返 `50 / 53` 条**（另有 Tile 50 写字楼 207、Tile 51 写字楼 204、Tile 37 住宅 201），后续生产迭代建议对该区块加密为 500m 子瓦片。
-  2. **评论数 Proxy 与店龄累积偏差**：点评评论数为累计曝光代理指标，不直接等同于门店日均杯量或营收；老店长期累积放大正残差，新店天然处于评论冷启动低位。
-  3. **边界近似与商业约束缺失**：公开 DataV 区界及基于街道办锚点/文本匹配辅助的 Voronoi 街道划分在边缘格存在轻微近似；当前模型尚未接入铺位租金、工程条件及 15 分钟外卖骑行等时圈。
+</details>
 
 ---
 
-## 五、全流程复现与自动化测试命令
+## 四、空间基准、合规边界与数据局限
+
+- 空间参考系（CRS）：高德接口原始坐标 `GCJ-02` 统一纠偏为 `WGS-84`（`EPSG:4326`）存储与制图；1 km 网格切分、面积量算及 500 m 缓冲区运算均在 `UTM Zone 49N`（`EPSG:32649`）执行。
+- 合规边界：[`dianping_samples.csv`](data/manual/dianping_samples.csv) 全部由人工逐店核验录入，不使用爬虫；`.env` 列入 `.gitignore` 且仅跟踪 `.env.example`；自动化测试的合成数据仅运行于 `pytest` 的 `tmp_path`。
+- 数据与方法局限：
+  1. 高德 API 分片截断：核心高密商圈的 2 km 瓦片存在单域返回条数上限截断，后续生产更新建议将高密区块加密至 500 m 子瓦片（详见下方折叠明细）。
+  2. 代理指标与店龄偏差：评论数为累计平台曝光代理变量，不等同于门店日均杯量或营收；成熟老店天然累积更高评论数，新开门店处于冷启动低位。
+  3. 边界近似与商业约束缺失：公开 DataV 区界及基于街道办锚点与文本辅助的 Voronoi 街道划分在边缘格存在轻微近似；模型尚未纳入租金、工程条件及 15 分钟外卖配送等时圈。
+
+<details>
+<summary>展开查看高德 API 高密瓦片截断明细</summary>
+
+- 对 80 个 2 km × 2 km 瓦片（640 次缓存调用）核查显示，部分核心商业与办公瓦片触发接口返回上限：
+  - Tile 38 `office`：实际返回 `225 / 287` 条
+  - Tile 31 `cafe_all`：实际返回 `50 / 53` 条
+  - 其余高位瓦片：Tile 50 `office`（207 条）、Tile 51 `office`（204 条）、Tile 37 `residential`（201 条）
+
+</details>
+
+---
+
+## 五、复现与测试
 
 ```bash
-# 1. 创建并激活虚拟环境（兼容 Python 3.9+）
+# 1. 安装依赖（Python 3.9+）
 /usr/bin/python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 
-# 2. 配置高德 Web 服务 API Key（仅本地，切勿提交 .env）
+# 2. 配置本地高德 API Key（切勿提交 .env）
 cp .env.example .env
-# 在 .env 中填入 AMAP_API_KEY=...
 
-# 3. 阶段 0：获取验证南山边界 & 生成研究框架图
+# 3. 阶段 0：边界校验与研究框架图
 .venv/bin/python src/00_fetch_boundary.py
 .venv/bin/python src/00_make_framework_diagram.py
 
-# 4. 阶段 1：高德分片预演（零网络请求）与全量 POI 采集
+# 4. 阶段 1：高德 POI 分片预演与采集
 .venv/bin/python src/01_fetch_amap_pois.py --dry-run
 .venv/bin/python src/01_fetch_amap_pois.py
 
-# 5. 阶段 2：构建 1km 网格、Dasymetric 人口分配、SQLite 数仓与手工采样模板
+# 5. 阶段 2：构建 1 km 网格、人口分配与 SQLite 数仓
 .venv/bin/python src/02_build_sqlite_and_grids.py
-# （人工步）在 data/manual/dianping_samples.csv 填妥 30 家分层抽样样本（零爬虫）
+# 人工步骤：核验并填写 data/manual/dianping_samples.csv
 
-# 6. 阶段 3：500m 微区位特征、OLS 回归、5-Sheet 动态 Excel 与可视化/交互地图
+# 6. 阶段 3：500 m 回归建模、动态 Excel、专题图与交互地图
 .venv/bin/python src/03_model_and_excel.py
 .venv/bin/python src/04_visualize_and_maps.py
 
-# 7. 阶段 4（本地可选）：构建 14 页 16:9 顾问咨询版面报告（含 Playwright DOM 零溢出审计，产物仅本地留存）
+# 7. 可选本地构建：14 页报告（仅本地留存）与 17 页原生 PPTX
 .venv/bin/python src/05_build_report.py
-
-# 8. 阶段 5（本地可选重绘）：构建 17 页 16:9 图文解耦原生可编辑 PPTX（含原生表格/图表、OMML 公式与全页备注）
 .venv/bin/python src/06_build_ppt_master_deck.py
 
-# 9. 运行全量自动化验收测试（Phase 1 + Phase 3 + Phase 4 + Phase 5；未生成本地中间产物时对应条目自动 skip）
+# 8. 运行自动化测试
 .venv/bin/pytest -v
 ```
